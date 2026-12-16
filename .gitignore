@@ -1,0 +1,9 @@
+*.exe
+*.o
+*.obj
+*.tmp
+*.bak
+tests/output/
+.vscode/
+data/gradesystem.txt
+/references/
