@@ -5,9 +5,9 @@
 An offline Windows command-line application for maintaining students, courses and
 assessment scores. All example records are fictional.
 
-**Integration draft | V1.2-D0.** Member A verified the build and restart steps
-in an isolated checkout combining A's WP2 files with B's a46bb93 and C's 3ed1c0b.
-Use all three members' sources for the full build and persistence tests.
+**Integrated version | V1.2-D0.** Under Member A's direction, Codex built
+main commit `ae70d4c` in an isolated directory, ran the regression suite and replayed the
+[demo](demo/DemoScript.md), including a save, exit and restart.
 
 ## Features
 
@@ -59,10 +59,12 @@ if ($LASTEXITCODE -eq 0) { .\GradeRecords.exe }
 2. Start the program. It attempts to read data/gradesystem.txt automatically.
 3. Choose 4, then 1 and enter S001. Alice's CS101 grade should be 89.50
    (90 x 0.2 + 80 x 0.3 + 95 x 0.5). MA101 should be 90.50.
-4. Change CS101 weights to 30, 30, 40. Search again. Alice's CS101 grade
-   should change to 89.00 without re-entering scores.
-5. Choose 6 then 1 to save. Check for success, exit with 0, start the program
-   again and repeat the search. The expected CS101 grade is still 89.00.
+4. Enter 0 to return to the main menu. Choose 2 then 4, enter CS101, then
+   30, 30 and 40, and confirm with Y. Return with 0 and repeat step 3.
+   Alice's CS101 grade should change to 89.00 without re-entering scores.
+5. Return to the main menu with 0. Choose 6 then 1 to save. After the success
+   message, enter 0 to leave Save / Load Data, then 0 again to exit the program.
+6. Run `.\GradeRecords.exe` again and repeat the search. CS101 should still be 89.00.
 
 ```powershell
 if (Test-Path -Path '.\data\gradesystem.*') {
@@ -108,6 +110,15 @@ Totals and averages are computed on demand. A failed load leaves memory unchange
 
 Run each build from the project root. A failed build must stop that test run.
 
+### Team regression suite (integrated sources)
+
+Run `.\run_tests.bat` in PowerShell. Check that `$LASTEXITCODE` is 0.
+The four steps cover 36 distinct automated cases (12 A, 9 B, 15 C).
+Step 1 skips two TA12 rename checks. Step 2 reruns A's suite with both enabled.
+Count each case once. TB10-TB12 add three separate CLI checks, bringing the
+member total to 39. TI01-TI08 are separate system acceptance checks.
+See the [test results](tests/TestResults.md) and [demo script](demo/DemoScript.md).
+
 ### Student and Course only (TA01-TA09)
 
 ```powershell
@@ -146,7 +157,8 @@ if ($LASTEXITCODE -eq 0) { .\test_A_locks.exe }
 
 ## Limitations
 
-This draft awaits C's final team test commands and the final test report.
+The team runner does not test the final offline package. Verify the packaged
+copy separately on Windows (TI08).
 The live file is ignored by Git and must be
 included separately when packaging the offline submission.
 
@@ -154,4 +166,4 @@ included separately when packaging the offline submission.
 
 - Instructor's C++ Final Project brief, 6 December 2026.
 - [Team assignment](docs/00_Team_Assignment.md) and [common specification](docs/04_Common_Development_Specification.md).
-- AI assistance and external sources: AI_USAGE.md (team record pending).
+- AI assistance and external sources: docs/AI_USAGE.md (team record pending).
