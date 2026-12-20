@@ -1,22 +1,22 @@
 # Grade Records Management System | Test results
 
-**Interim report · 2026-12-20 · V1.2-D0 · Compiled by Member B**
+**Integration report · main `ae70d4c` · V1.2-D0 · Compiled by Member B**
 
-**39 member cases passed with real implementations.** Formal system acceptance remains with C.
+**46 of 47 cases passed.** All 39 member cases and seven system cases passed. TI08 awaits the final offline package.
 
 | Suite | Owner | PASS | FAIL | BLOCKED | NOT RUN | Total |
 |---|---|---:|---:|---:|---:|---:|
 | Entities and persistence | A | 12 | 0 | 0 | 0 | 12 |
 | Grades and CLI | B | 12 | 0 | 0 | 0 | 12 |
 | GradeManager | C | 15 | 0 | 0 | 0 | 15 |
-| System | C leads, ABC verify | 0 | 0 | 1 | 7 | 8 |
-| **Total** | | 39 | 0 | 1 | 7 | 47 |
+| System | C leads, ABC verify | 7 | 0 | 1 | 0 | 8 |
+| **Total** | | 46 | 0 | 1 | 0 | 47 |
 
 PASS and FAIL require an observed result. BLOCKED means a required dependency was unavailable in this snapshot. NOT RUN means an executable case has no run yet. Counts cover test IDs, including their subcases. They describe the revisions below, without assuming the state of other branches.
 
 ## Evidence and reproduction
 
-Windows PowerShell, MSYS2 MinGW-w64 UCRT64, g++ 16.2.0 Rev4, C++11. Assertions enabled. Each suite ran in a separate temporary directory with its own main. Both builds produced no diagnostic messages. The executables returned 0. Each printed its nine IDs in order, each followed by PASS.
+Historical runs A1 and B1 used Windows PowerShell, MSYS2 MinGW-w64 UCRT64, g++ 16.2.0 Rev4, C++11. Assertions enabled. Each suite ran in a separate temporary directory with its own main. Both builds produced no diagnostic messages. The executables returned 0. Each printed its nine IDs in order, each followed by PASS.
 
 | Run | Files and revisions | Observed output range |
 |---|---|---|
@@ -43,13 +43,17 @@ Member B built seven real sources with build.bat using A e62caf5, B a46bb93 and 
 
 CLI checks used redirected input and separate working directories. TB10 tried abc, 90abc, 7, 2.0, NaN, Inf, negative scores, invalid weight totals and EOF. TB11 declined five operations, first clean and then after adding Dana. TB12 used missing and corrupt files, both save paths, cancellation, successful reload, EOF and a leftover gradesystem.bak to block saving. Checked prompts, saved bytes and restart results against the sample.
 
-TI01–TI07 await a formal run by C. TI08 needs the clean release package (PKG).
-
 ### Team update and independent rerun · 2026-12-20
 
-C reported a successful build, 36 automated cases and a preliminary CLI pass for TI01–TI07. The system table tracks **formal** acceptance only. These preliminary checks do not add to the 39 passed member cases.
-
 C updated run_tests.bat in `0c9ad30` and separated operations from assertions in tests/test_C.cpp in `49278b9`. B reran `.\run_tests.bat` in a fresh directory with A `e62caf5`, B `a46bb93` and C `49278b9`. Exit code 0. All **36 distinct automated cases** passed (12 A, 9 B, 15 C). Step 1 skips two TA12 recovery paths by design. Step 2 uses the rename wrapper and passed both. TB10–TB12 were verified separately in the CLI run above. Neither C change touched application sources.
+
+### Integrated run · main `ae70d4c`
+
+Member C reported a clean build (0 errors, 0 warnings) from a fresh clone of `main`. All 36 automated cases passed, including the separate TA12 recovery checks. Each test ID counts once. The three additional member cases (TB10–TB12) come from the earlier CLI run above.
+
+Member A reported an independent verification of `ae70d4c` using Codex in an isolated directory (WP4 handoff, README revision `fe69afb`). The build succeeded, all 36 automated cases passed, and both TA12 recovery checks passed. All 12 steps of the demo script at `ae70d4c` passed, including saving, exiting and restoring the data after restart. This rerun adds no new test IDs.
+
+C also reported that TI01–TI07 passed in the CLI. The system table records C's verdicts. The report did not include per-case terminal output. TI08 requires the final offline release package (PKG).
 
 ## A · Student, Course and persistence
 
@@ -117,20 +121,20 @@ See tests/test_C.cpp for independent fixtures. TC09–12, TC14 and TC15 use two 
 
 | ID | Owner | Type | Starting state | Input / action | Expected | Actual | Status | Evidence |
 |---|---|---|---|---|---|---|---|---|
-| TI01 | ABC | Integration | Empty system | Create student, course and grade, list and query | One of each with matching fields | — | NOT RUN | C reported preliminary pass |
-| TI02 | ABC | Integration | Existing entities | Enter valid and invalid scores, then edit | Only valid values stored | — | NOT RUN | C reported preliminary pass |
-| TI03 | ABC | Integration | Fresh sample per change | Change weights and credits separately | Alice averages 89.86 and 89.94 respectively | — | NOT RUN | C reported preliminary pass |
-| TI04 | ABC | Integration | Fresh sample per deletion | Cancel then confirm record, student and course deletion | Cancel preserves state, only confirmed targets and dependent grades disappear | — | NOT RUN | C reported preliminary pass |
-| TI05 | ABC | Integration | Modified sample | Save, quit and restart | Reload original inputs and recompute matching totals | — | NOT RUN | C reported preliminary pass |
-| TI06 | ABC | Integration | Nonempty dirty system | Confirm load of a malformed file | Memory, dirty flag and file unchanged | — | NOT RUN | C reported preliminary pass |
-| TI07 | ABC | Integration | Clean and failed startup fixtures | Exercise dirty exit, load and both protected saves | No unintended overwrite or lost changes | — | NOT RUN | C reported preliminary pass |
+| TI01 | ABC | Integration | Empty system | Create student, course and grade, list and query | One of each with matching fields | Matched expected result | PASS | C · CLI `ae70d4c` |
+| TI02 | ABC | Integration | Existing entities | Enter valid and invalid scores, then edit | Only valid values stored | Matched expected result | PASS | C · CLI `ae70d4c` |
+| TI03 | ABC | Integration | Fresh sample per change | Change weights and credits separately | Alice averages 89.86 and 89.94 respectively | Matched expected result | PASS | C · CLI `ae70d4c` |
+| TI04 | ABC | Integration | Fresh sample per deletion | Cancel then confirm record, student and course deletion | Cancel preserves state, only confirmed targets and dependent grades disappear | Matched expected result | PASS | C · CLI `ae70d4c` |
+| TI05 | ABC | Integration | Modified sample | Save, quit and restart | Reload original inputs and recompute matching totals | Matched expected result | PASS | C · CLI `ae70d4c` |
+| TI06 | ABC | Integration | Nonempty dirty system | Confirm load of a malformed file | Memory, dirty flag and file unchanged | Matched expected result | PASS | C · CLI `ae70d4c` |
+| TI07 | ABC | Integration | Clean and failed startup fixtures | Exercise dirty exit, load and both protected saves | No unintended overwrite or lost changes | Matched expected result | PASS | C · CLI `ae70d4c` |
 | TI08 | ABC | Integration | Clean offline Windows package | Build and run all test programs and CLI | No project warnings, reproducible results | — | BLOCKED | PKG |
 
 ## Regression commands and release checks
 
 Use a disposable copy, including its own data directory. Record the integrated commit, compiler version, commands, exit codes and representative output. Recheck all previously passing cases on the release build. Keep unexecuted cases separate if an assertion stops a suite.
 
-Regression commands. Keep assertions enabled and run each test in an isolated copy.
+For the integrated build, run `.\build.bat` and then `.\run_tests.bat` from the project root. Stop if either returns a nonzero exit code. Use the individual commands below for isolated checks with assertions enabled.
 
 ~~~powershell
 g++ --version
