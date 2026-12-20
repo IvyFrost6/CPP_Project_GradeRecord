@@ -1,4 +1,8 @@
 #include "GradeManager.h"
+#ifdef NDEBUG
+#error GradeManager tests require assertions. Remove NDEBUG.
+#endif
+
 #include <cassert>
 #include <cmath>
 #include <iostream>
@@ -9,20 +13,26 @@ void testTC01()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
     assert(manager.findStudent("S001") != nullptr);
     assert(manager.getStudents().size() == 1);
     assert(manager.findStudent("S001")->getName() == "Alice");
-    assert(manager.updateStudentName("S001", "Amy"));
+    success = manager.updateStudentName("S001", "Amy");
+    assert(success);
     assert(manager.findStudent("S001")->getName() == "Amy");
-    assert(!manager.updateStudentName("S001",""));
+    success = manager.updateStudentName("S001","");
+    assert(!success);
     assert(manager.findStudent("S001")->getName() == "Amy");
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
     assert(manager.findCourse("CS101") != nullptr);
     assert(manager.getCourses().size() == 1);
-    assert(manager.updateCourseName("CS101", "CPP"));
+    success = manager.updateCourseName("CS101", "CPP");
+    assert(success);
     assert(manager.findCourse("CS101")->getName() == "CPP");
-    assert(!manager.updateCourseCredits("CS101", -1));
+    success = manager.updateCourseCredits("CS101", -1);
+    assert(!success);
     assert(manager.findCourse("CS101")->getCredits() == 3);
 
     cout << "TC01 PASS" << endl;
@@ -33,12 +43,16 @@ void testTC02()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(!manager.addStudent("S001", "Bob"));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addStudent("S001", "Bob");
+    assert(!success);
     assert(manager.getStudents().size() == 1);
     assert(manager.findStudent("S001")->getName() == "Alice");
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
-    assert(!manager.addCourse("CS101", "Python", 4, 0.3, 0.3, 0.4));
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
+    success = manager.addCourse("CS101", "Python", 4, 0.3, 0.3, 0.4);
+    assert(!success);
     assert(manager.getCourses().size() == 1);
     assert(manager.findCourse("CS101")->getName() == "C++ Programming");
     assert(manager.findCourse("CS101")->getCredits() == 3);
@@ -70,8 +84,10 @@ void testTC04()
 {
     GradeManager manager;
 
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
-    assert(!manager.addGradeRecord("S999", "CS101", 90, 80, 95));
+    bool success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
+    success = manager.addGradeRecord("S999", "CS101", 90, 80, 95);
+    assert(!success);
     assert(manager.getGradeRecords().empty());
 
     cout << "TC04 PASS" << endl;
@@ -82,8 +98,10 @@ void testTC05()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(!manager.addGradeRecord("S001", "CS999", 90, 80, 95));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addGradeRecord("S001", "CS999", 90, 80, 95);
+    assert(!success);
     assert(manager.getGradeRecords().empty());
 
     cout << "TC05 PASS" << endl;
@@ -94,10 +112,14 @@ void testTC06()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
-    assert(manager.addGradeRecord("S001", "CS101", 90, 80, 95));
-    assert(!manager.addGradeRecord("S001", "CS101", 60, 70, 80));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
+    success = manager.addGradeRecord("S001", "CS101", 90, 80, 95);
+    assert(success);
+    success = manager.addGradeRecord("S001", "CS101", 60, 70, 80);
+    assert(!success);
     assert(manager.getGradeRecords().size() == 1);
     assert(manager.findGradeRecord("S001", "CS101")->getHomeworkScore() == 90 );
     assert(manager.findGradeRecord("S001", "CS101")->getMidtermScore() == 80 );
@@ -112,16 +134,21 @@ void testTC07()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
-    assert(manager.addGradeRecord("S001", "CS101", 90, 80, 95));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
+    success = manager.addGradeRecord("S001", "CS101", 90, 80, 95);
+    assert(success);
 
-    assert(manager.updateGradeRecord("S001", "CS101", 85, 90, 100));
+    success = manager.updateGradeRecord("S001", "CS101", 85, 90, 100);
+    assert(success);
     assert(manager.findGradeRecord("S001", "CS101")->getHomeworkScore() == 85 );
     assert(manager.findGradeRecord("S001", "CS101")->getMidtermScore() == 90 );
     assert(manager.findGradeRecord("S001", "CS101")->getFinalScore() == 100 );
 
-    assert(!manager.updateGradeRecord("S001", "CS101", 60, 70, 101));
+    success = manager.updateGradeRecord("S001", "CS101", 60, 70, 101);
+    assert(!success);
     assert(manager.findGradeRecord("S001", "CS101")->getHomeworkScore() == 85 );
     assert(manager.findGradeRecord("S001", "CS101")->getMidtermScore() == 90 );
     assert(manager.findGradeRecord("S001", "CS101")->getFinalScore() == 100 );
@@ -135,16 +162,24 @@ void testTC08()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
 
-    assert(!manager.updateStudentName("S999", "Bob"));
-    assert(!manager.updateCourseName("CS999", "Python"));
-    assert(!manager.updateGradeRecord("S001", "CS101", 90, 80, 95));
+    success = manager.updateStudentName("S999", "Bob");
+    assert(!success);
+    success = manager.updateCourseName("CS999", "Python");
+    assert(!success);
+    success = manager.updateGradeRecord("S001", "CS101", 90, 80, 95);
+    assert(!success);
 
-    assert(!manager.deleteStudent("S999"));
-    assert(!manager.deleteCourse("CS999"));
-    assert(!manager.deleteGradeRecord("S001", "CS101"));
+    success = manager.deleteStudent("S999");
+    assert(!success);
+    success = manager.deleteCourse("CS999");
+    assert(!success);
+    success = manager.deleteGradeRecord("S001", "CS101");
+    assert(!success);
 
     assert(manager.getStudents().size() == 1);
     assert(manager.getCourses().size() == 1);
@@ -161,15 +196,22 @@ void testTC09()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(manager.addStudent("S002", "Bob"));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addStudent("S002", "Bob");
+    assert(success);
 
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
-    assert(manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5));
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
+    success = manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5);
+    assert(success);
 
-    assert(manager.addGradeRecord("S001", "CS101", 90, 80, 95));
-    assert(manager.addGradeRecord("S001", "MA101", 85, 90, 92));
-    assert(manager.addGradeRecord("S002", "CS101", 75, 82, 88));
+    success = manager.addGradeRecord("S001", "CS101", 90, 80, 95);
+    assert(success);
+    success = manager.addGradeRecord("S001", "MA101", 85, 90, 92);
+    assert(success);
+    success = manager.addGradeRecord("S002", "CS101", 75, 82, 88);
+    assert(success);
 
     vector<GradeRecord> result = manager.getRecordsByStudent("S001");
 
@@ -178,7 +220,8 @@ void testTC09()
     for (GradeRecord& record: result)
     {
         assert(record.getStudentId() == "S001");
-        assert(record.updateScores(0, 0, 0));
+        success = record.updateScores(0, 0, 0);
+        assert(success);
         assert(record.getHomeworkScore() == 0);
     }
 
@@ -194,15 +237,22 @@ void testTC10()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(manager.addStudent("S002", "Bob"));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addStudent("S002", "Bob");
+    assert(success);
 
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
-    assert(manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5));
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
+    success = manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5);
+    assert(success);
 
-    assert(manager.addGradeRecord("S001", "CS101", 90, 80, 95));
-    assert(manager.addGradeRecord("S001", "MA101", 85, 90, 92));
-    assert(manager.addGradeRecord("S002", "CS101", 75, 82, 88));
+    success = manager.addGradeRecord("S001", "CS101", 90, 80, 95);
+    assert(success);
+    success = manager.addGradeRecord("S001", "MA101", 85, 90, 92);
+    assert(success);
+    success = manager.addGradeRecord("S002", "CS101", 75, 82, 88);
+    assert(success);
 
     vector<GradeRecord> result = manager.getRecordsByCourse("CS101");
 
@@ -221,23 +271,33 @@ void testTC11()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(manager.addStudent("S002", "Bob"));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addStudent("S002", "Bob");
+    assert(success);
 
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
-    assert(manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5));
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
+    success = manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5);
+    assert(success);
 
-    assert(manager.addGradeRecord("S001", "CS101", 90, 80, 95));
-    assert(manager.addGradeRecord("S001", "MA101", 85, 90, 92));
-    assert(manager.addGradeRecord("S002", "CS101", 75, 82, 88));
+    success = manager.addGradeRecord("S001", "CS101", 90, 80, 95);
+    assert(success);
+    success = manager.addGradeRecord("S001", "MA101", 85, 90, 92);
+    assert(success);
+    success = manager.addGradeRecord("S002", "CS101", 75, 82, 88);
+    assert(success);
 
     double result = 0.0;
 
-    assert(manager.calculateStudentAverage("S001", result));
+    success = manager.calculateStudentAverage("S001", result);
+    assert(success);
     assert(abs(result - 630.5 / 7.0) < 1e-6);
 
-    assert(manager.updateCourseCredits("CS101", 5));
-    assert(manager.calculateStudentAverage("S001", result));
+    success = manager.updateCourseCredits("CS101", 5);
+    assert(success);
+    success = manager.calculateStudentAverage("S001", result);
+    assert(success);
     assert(abs(result - 809.5 / 9.0) < 1e-6);
 
     cout << "TC11 PASS" << endl;
@@ -248,23 +308,33 @@ void testTC12()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(manager.addStudent("S002", "Bob"));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addStudent("S002", "Bob");
+    assert(success);
 
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
-    assert(manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5));
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
+    success = manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5);
+    assert(success);
 
-    assert(manager.addGradeRecord("S001", "CS101", 90, 80, 95));
-    assert(manager.addGradeRecord("S001", "MA101", 85, 90, 92));
-    assert(manager.addGradeRecord("S002", "CS101", 75, 82, 88));
+    success = manager.addGradeRecord("S001", "CS101", 90, 80, 95);
+    assert(success);
+    success = manager.addGradeRecord("S001", "MA101", 85, 90, 92);
+    assert(success);
+    success = manager.addGradeRecord("S002", "CS101", 75, 82, 88);
+    assert(success);
 
     double result = 0.0;
 
-    assert(manager.calculateCourseAverage("CS101", result));
+    success = manager.calculateCourseAverage("CS101", result);
+    assert(success);
     assert(abs(result - 86.55) < 1e-6);
 
-    assert(manager.updateCourseWeights("CS101", 0.3, 0.3, 0.4));
-    assert(manager.calculateCourseAverage("CS101", result));
+    success = manager.updateCourseWeights("CS101", 0.3, 0.3, 0.4);
+    assert(success);
+    success = manager.calculateCourseAverage("CS101", result);
+    assert(success);
     assert(abs(result - 85.65) < 1e-6);
 
     cout << "TC12 PASS" << endl;
@@ -275,31 +345,40 @@ void testTC13()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
 
     double result = -1.0;
 
-    assert(!manager.calculateStudentAverage("S999", result));
+    success = manager.calculateStudentAverage("S999", result);
+    assert(!success);
     assert(result == -1.0);
 
-    assert(!manager.calculateCourseAverage("CS999", result));
+    success = manager.calculateCourseAverage("CS999", result);
+    assert(!success);
     assert(result == -1.0);
 
-    assert(!manager.calculateStudentAverage("S001", result));
+    success = manager.calculateStudentAverage("S001", result);
+    assert(!success);
     assert(result == -1.0);
 
-    assert(!manager.calculateCourseAverage("CS101", result));
+    success = manager.calculateCourseAverage("CS101", result);
+    assert(!success);
     assert(result == -1.0);
 
-    assert(manager.addGradeRecord("S001", "CS101", 0, 0, 0));
+    success = manager.addGradeRecord("S001", "CS101", 0, 0, 0);
+    assert(success);
 
-    assert(manager.calculateStudentAverage("S001", result));
+    success = manager.calculateStudentAverage("S001", result);
+    assert(success);
     assert(result == 0.0);
 
     result = -1.0;
 
-    assert(manager.calculateCourseAverage("CS101", result));
+    success = manager.calculateCourseAverage("CS101", result);
+    assert(success);
     assert(result == 0.0);
 
     cout << "TC13 PASS" << endl;
@@ -310,19 +389,27 @@ void testTC14()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(manager.addStudent("S002", "Bob"));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addStudent("S002", "Bob");
+    assert(success);
 
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
-    assert(manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5));
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
+    success = manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5);
+    assert(success);
 
-    assert(manager.addGradeRecord("S001", "CS101", 90, 80, 95));
-    assert(manager.addGradeRecord("S001", "MA101", 85, 90, 92));
-    assert(manager.addGradeRecord("S002", "CS101", 75, 82, 88));
+    success = manager.addGradeRecord("S001", "CS101", 90, 80, 95);
+    assert(success);
+    success = manager.addGradeRecord("S001", "MA101", 85, 90, 92);
+    assert(success);
+    success = manager.addGradeRecord("S002", "CS101", 75, 82, 88);
+    assert(success);
 
     GradeManager original = manager;
 
-    assert(manager.deleteStudent("S001"));
+    success = manager.deleteStudent("S001");
+    assert(success);
     assert(manager.findStudent("S001") == nullptr);
     assert(manager.findStudent("S002") != nullptr);
     assert(manager.getStudents().size() == 1);
@@ -337,7 +424,8 @@ void testTC14()
 
     manager = original;
 
-    assert(manager.deleteCourse("CS101"));
+    success = manager.deleteCourse("CS101");
+    assert(success);
     assert(manager.findCourse("CS101") == nullptr);
     assert(manager.findCourse("MA101") != nullptr);
     assert(manager.getStudents().size() == 2);
@@ -358,52 +446,68 @@ void testTC15()
 {
     GradeManager manager;
 
-    assert(manager.addStudent("S001", "Alice"));
-    assert(manager.addStudent("S002", "Bob"));
+    bool success = manager.addStudent("S001", "Alice");
+    assert(success);
+    success = manager.addStudent("S002", "Bob");
+    assert(success);
 
-    assert(manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5));
-    assert(manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5));
+    success = manager.addCourse("CS101", "C++ Programming", 3, 0.2, 0.3, 0.5);
+    assert(success);
+    success = manager.addCourse("MA101", "Mathematics", 4, 0.1, 0.4, 0.5);
+    assert(success);
 
-    assert(manager.addGradeRecord("S001", "CS101", 90, 80, 95));
-    assert(manager.addGradeRecord("S001", "MA101", 85, 90, 92));
-    assert(manager.addGradeRecord("S002", "CS101", 75, 82, 88));
+    success = manager.addGradeRecord("S001", "CS101", 90, 80, 95);
+    assert(success);
+    success = manager.addGradeRecord("S001", "MA101", 85, 90, 92);
+    assert(success);
+    success = manager.addGradeRecord("S002", "CS101", 75, 82, 88);
+    assert(success);
 
     double result = 0.0;
 
-    assert(manager.calculateStudentAverage("S001", result));
+    success = manager.calculateStudentAverage("S001", result);
+    assert(success);
     assert(abs(result - 630.5 / 7.0) < 1e-6);
 
-    assert(manager.calculateCourseAverage("CS101", result));
+    success = manager.calculateCourseAverage("CS101", result);
+    assert(success);
     assert(abs(result - 86.55) < 1e-6);
 
-    assert(manager.deleteGradeRecord("S001", "CS101"));
+    success = manager.deleteGradeRecord("S001", "CS101");
+    assert(success);
     assert(manager.findGradeRecord("S001", "CS101") == nullptr);
     assert(manager.getGradeRecords().size() == 2);
     assert(manager.getStudents().size() == 2);
     assert(manager.getCourses().size() == 2);
 
-    assert(manager.calculateStudentAverage("S001", result));
+    success = manager.calculateStudentAverage("S001", result);
+    assert(success);
     assert(abs(result - 90.5) < 1e-6);
 
-    assert(manager.calculateCourseAverage("CS101", result));
+    success = manager.calculateCourseAverage("CS101", result);
+    assert(success);
     assert(abs(result - 83.6) < 1e-6);
 
-    assert(manager.deleteStudent("S002"));
+    success = manager.deleteStudent("S002");
+    assert(success);
     assert(manager.getGradeRecords().size() == 1);
     assert(manager.countStudentRecords("S002") == 0);
 
     result = -1.0;
 
-    assert(!manager.calculateCourseAverage("CS101", result));
+    success = manager.calculateCourseAverage("CS101", result);
+    assert(!success);
     assert(result == -1.0);
 
-    assert(manager.deleteCourse("MA101"));
+    success = manager.deleteCourse("MA101");
+    assert(success);
     assert(manager.getGradeRecords().empty());
     assert(manager.findStudent("S001") != nullptr);
 
     result = -1.0;
 
-    assert(!manager.calculateStudentAverage("S001", result));
+    success = manager.calculateStudentAverage("S001", result);
+    assert(!success);
     assert(result == -1.0);
 
     cout << "TC15 PASS" << endl;
