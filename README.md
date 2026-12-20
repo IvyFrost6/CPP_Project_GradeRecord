@@ -5,9 +5,8 @@
 An offline Windows command-line application for maintaining students, courses and
 assessment scores. All example records are fictional.
 
-**Integrated version | V1.2-D0.** Under Member A's direction, Codex built
-main commit `ae70d4c` in an isolated directory, ran the regression suite and replayed the
-[demo](demo/DemoScript.md), including a save, exit and restart.
+For a first run, use the sample data and follow the [restart example](#verify-a-restart).
+The [class diagram](docs/ClassDiagram.pdf) shows how the four classes work together.
 
 ## Features
 
@@ -27,9 +26,9 @@ Deleting a student or course also removes related grades after confirmation.
 ## Requirements
 
 - Windows, PowerShell and MinGW-w64 g++ with C++11 support on PATH.
-- Member A tested the entity suite with g++ 16.2.0. No third-party libraries
+- The integrated build was tested with g++ 16.2.0. No third-party libraries
   or network connection are required at runtime.
-- Start in the repository root, the folder containing build.bat. Keep data/
+- Start in the extracted project folder containing `build.bat`. Keep `data/`
   present and writable. Run only one instance against a data directory.
 
 ## Structure
@@ -44,19 +43,34 @@ Deleting a student or course also removes related grades after confirmation.
 
 ## Build and run
 
-On an integrated checkout with all seven application source files, run:
+Use the integrated project folder containing all seven application source files.
+In PowerShell, run:
 
 ```powershell
 .\build.bat
-if ($LASTEXITCODE -eq 0) { .\GradeRecords.exe }
+if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 ```
 
-### Try the example and verify a restart
+### Prepare the sample
 
-1. Close the program. For a fresh checkout, copy the example using the guarded
-   command below. If any live, temporary or backup file exists, preserve it first
-   and use a separate clean working copy for the demo.
-2. Start the program. It attempts to read data/gradesystem.txt automatically.
+If the offline package already contains the clean sample at `data/gradesystem.txt`,
+skip the copy step. A fresh Git checkout needs the following command before
+first launch. For an existing installation, use a separate working copy so
+the exercise cannot change your own records.
+
+```powershell
+if (!(Test-Path -LiteralPath .\data)) { New-Item -ItemType Directory -Path .\data | Out-Null }
+if (Test-Path -Path '.\data\gradesystem.*') {
+    throw 'Existing data found. Preserve it before restoring the sample.'
+}
+Copy-Item -LiteralPath .\demo\sample_gradesystem.txt -Destination .\data\gradesystem.txt
+```
+
+### Verify a restart
+
+1. Run `.\GradeRecords.exe` from the project folder.
+2. Check that startup loads 3 students, 3 courses and 4 grade records.
+   If loading fails, check the working directory and sample before continuing.
 3. Choose 4, then 1 and enter S001. Alice's CS101 grade should be 89.50
    (90 x 0.2 + 80 x 0.3 + 95 x 0.5). MA101 should be 90.50.
 4. Enter 0 to return to the main menu. Choose 2 then 4, enter CS101, then
@@ -65,13 +79,6 @@ if ($LASTEXITCODE -eq 0) { .\GradeRecords.exe }
 5. Return to the main menu with 0. Choose 6 then 1 to save. After the success
    message, enter 0 to leave Save / Load Data, then 0 again to exit the program.
 6. Run `.\GradeRecords.exe` again and repeat the search. CS101 should still be 89.00.
-
-```powershell
-if (Test-Path -Path '.\data\gradesystem.*') {
-    throw 'Existing data found. Preserve it before restoring the sample.'
-}
-Copy-Item -LiteralPath .\demo\sample_gradesystem.txt -Destination .\data\gradesystem.txt
-```
 
 ## Data format
 
@@ -110,7 +117,7 @@ Totals and averages are computed on demand. A failed load leaves memory unchange
 
 Run each build from the project root. A failed build must stop that test run.
 
-### Team regression suite (integrated sources)
+### Team regression suite
 
 Run `.\run_tests.bat` in PowerShell. Check that `$LASTEXITCODE` is 0.
 The four steps cover 36 distinct automated cases (12 A, 9 B, 15 C).
@@ -129,7 +136,7 @@ if ($LASTEXITCODE -eq 0) { .\test_A.exe }
 Expected output includes nine PASS lines. Tests cover construction, rejection
 without state changes, credit boundaries and all-or-nothing weight updates.
 
-### Full A suite after integration (TA01-TA12)
+### Member A file tests (TA10-TA12) and entity regression
 
 ```powershell
 g++ -std=c++11 -Wall -Wextra -pedantic -I. tests/test_A.cpp Student.cpp Course.cpp GradeRecord.cpp GradeManager.cpp Persistence.cpp -o test_A.exe
@@ -159,11 +166,12 @@ if ($LASTEXITCODE -eq 0) { .\test_A_locks.exe }
 
 The team runner does not test the final offline package. Verify the packaged
 copy separately on Windows (TI08).
-The live file is ignored by Git and must be
-included separately when packaging the offline submission.
+Git ignores the live file. When preparing a clean offline package, include a
+copy of `demo/sample_gradesystem.txt` at `data/gradesystem.txt`.
 
 ## References
 
 - Instructor's C++ Final Project brief, 6 December 2026.
 - [Team assignment](docs/00_Team_Assignment.md) and [common specification](docs/04_Common_Development_Specification.md).
-- AI assistance and external sources: docs/AI_USAGE.md (team record pending).
+- The team used ChatGPT and Codex for planning, code generation, testing and documentation.
+  Include the individual disclosures and external sources in `docs/AI_USAGE.md` in the submission package.
