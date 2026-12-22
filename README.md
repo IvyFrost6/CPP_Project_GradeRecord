@@ -1,14 +1,42 @@
 # Grade Records Management System
 
-## Overview
+## Project overview
 
-An offline Windows command-line application for maintaining students, courses and
-assessment scores. All example records are fictional.
+This offline C++11 application helps instructors manage students, courses and grades
+from the Windows command line. Instructors can record homework, midterm and final
+exam scores, look up results by student or course, and calculate student and course
+averages. All sample records are fictional.
 
-For a first run, use the sample data and follow the [restart example](#verify-a-restart).
-The [class diagram](docs/ClassDiagram.pdf) shows how the four classes work together.
+Each course has its own grading policy. For example, Alice scored **90, 80 and 95**
+in CS101. Changing the weights from **20%, 30%, 50%** to **30%, 30%, 40%** changes her
+overall grade from **89.50 to 89.00**. The original scores stay intact. Save the
+data and reopen the program to verify that the new policy still applies.
 
-## Features
+[Build and run](#build-and-run) · [Try the example](#verify-a-restart) · [Run the tests](#testing)
+
+## Team members and contributions
+
+### Code and testing
+
+| Member | Student ID | Implementation | Testing |
+| --- | --- | --- | --- |
+| A · 陈佳音 | 2510002 | `Student`, `Course` and `Persistence`. Validated student and course data, credits and grading weights. Implemented file loading, saving, backup and recovery. | `tests/test_A.cpp` · TA01–TA12 |
+| B · 蒋秀娜 | 2510018 | `GradeRecord` and `Menu`. Validated and updated scores, calculated grades using current weights, and implemented all six menus, input handling, confirmations and unsaved-change protection. | `tests/test_B.cpp` · TB01–TB09, plus CLI checks TB10–TB12 |
+| C · 吴婉佳 | 2510046 | `GradeManager`, `main.cpp`, `build.bat` and `run_tests.bat`. Managed collections, unique IDs and student-course pairs, searches, cascading deletion and averages. | `tests/test_C.cpp` · TC01–TC15. Leads system acceptance TI01–TI08. |
+
+### Project planning, documentation and presentation
+
+| Member | Responsibilities |
+| --- | --- |
+| A · 陈佳音 | Prepared the [class diagram](docs/ClassDiagram.pdf), [sample data](demo/sample_gradesystem.txt) and README, including setup and file recovery instructions. |
+| B · 蒋秀娜 | Led requirements analysis and technical design. Set up the GitHub repository, branches and initial project structure. Compiled the [test report](tests/TestResults.md) and wrote the [live demo script](demo/DemoScript.md). Designed and produced the presentation slides and recorded and edited the demo video. |
+| C · 吴婉佳 | Took over repository maintenance after setup. Coordinates branch integration, verifies builds and regression tests, and manages system acceptance and final packaging. |
+
+All three members review the requirements, technical design, slides and demo video
+together. Each member prepares their own speaking notes in English and Chinese
+and presents their part of the project.
+
+## Core features
 
 | Menu | What you can do |
 | --- | --- |
@@ -23,6 +51,17 @@ Use 0 to return from a submenu or exit from the main menu. Enter weights as
 percentages in the menu (20, 30, 50). The file stores fractions (0.2, 0.3, 0.5).
 Deleting a student or course also removes related grades after confirmation.
 
+## Project architecture
+
+`GradeManager` owns the students, courses and grade records. Each `GradeRecord`
+links one student to one course by ID. It reads the current weights from `Course`
+when calculating a grade. The manager uses course credits to weight a student's
+average and gives each recorded grade equal weight in a course average.
+
+`Menu` collects input and asks for confirmation before destructive operations.
+`Persistence` validates a file before replacing the current data. If loading fails,
+the records already in memory remain available.
+
 ## Requirements
 
 - Windows, PowerShell and MinGW-w64 g++ with C++11 support on PATH.
@@ -31,20 +70,10 @@ Deleting a student or course also removes related grades after confirmation.
 - Start in the extracted project folder containing `build.bat`. Keep `data/`
   present and writable. Run only one instance against a data directory.
 
-## Structure
-
-| Path | Purpose |
-| --- | --- |
-| Student.*, Course.*, GradeRecord.*, GradeManager.* | Four core classes. See the [class diagram](docs/ClassDiagram.pdf). |
-| Menu.*, Persistence.*, main.cpp | Interaction, file I/O and program entry point. |
-| data/gradesystem.txt | Live file. Include a clean sample copy in the final offline package. |
-| [demo/sample_gradesystem.txt](demo/sample_gradesystem.txt) | Reference sample with 3 students, 3 courses and 4 records. |
-| tests/ | Member tests. A's file tests create isolated folders under tests/output/. |
-
 ## Build and run
 
-Use the integrated project folder containing all seven application source files.
-In PowerShell, run:
+Download and extract the repository ZIP, or clone it with Git. Open PowerShell
+in the project folder containing `build.bat` and run the following command.
 
 ```powershell
 .\build.bat
@@ -79,6 +108,16 @@ Copy-Item -LiteralPath .\demo\sample_gradesystem.txt -Destination .\data\gradesy
 5. Return to the main menu with 0. Choose 6 then 1 to save. After the success
    message, enter 0 to leave Save / Load Data, then 0 again to exit the program.
 6. Run `.\GradeRecords.exe` again and repeat the search. CS101 should still be 89.00.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| Student.*, Course.*, GradeRecord.*, GradeManager.* | Four core classes. See the [class diagram](docs/ClassDiagram.pdf). |
+| Menu.*, Persistence.*, main.cpp | Interaction, file I/O and program entry point. |
+| data/gradesystem.txt | Live file. Include a clean sample copy in the final offline package. |
+| [demo/sample_gradesystem.txt](demo/sample_gradesystem.txt) | Reference sample with 3 students, 3 courses and 4 records. |
+| tests/ | Member tests. A's file tests create isolated folders under tests/output/. |
 
 ## Data format
 
@@ -155,12 +194,6 @@ The default command skips these two checks.
 g++ -std=c++11 -Wall -Wextra -pedantic -I. -DA_RENAME_LOCK_TEST '-Wl,--wrap=rename' tests/test_A.cpp Student.cpp Course.cpp GradeRecord.cpp GradeManager.cpp Persistence.cpp -o test_A_locks.exe
 if ($LASTEXITCODE -eq 0) { .\test_A_locks.exe }
 ```
-
-## Team contributions
-
-- A: Student, Course, Persistence, A tests, class diagram, sample and README.
-- B: initial skeleton, GradeRecord, Menu, B tests, test report and demo script.
-- C: GradeManager, main, C tests, build scripts, integration and final packaging.
 
 ## Limitations
 
